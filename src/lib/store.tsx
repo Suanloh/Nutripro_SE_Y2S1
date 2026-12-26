@@ -45,9 +45,15 @@ export const DEMO = { email: "aiman@student.usm.my", password: "protein123" };
 const USM_EMAIL = /^[^\s@]+@(student\.)?usm\.my$/i;
 export const isUsmEmail = (v: string) => USM_EMAIL.test(v.trim());
 
+/** Built-in sample accounts. The test account is exempt from the USM email rule. */
+const BUILT_IN: Account[] = [
+  { name: "Aiman Hakimi", ...DEMO },
+  { name: "admin", email: "admin@email.com", password: "12345" },
+];
+
 const BASE: AppState = {
   user: null,
-  accounts: [{ name: "Aiman Hakimi", ...DEMO }],
+  accounts: BUILT_IN,
   profile: { name: "Aiman Hakimi", age: 21, weight: 68, height: 172, activity: "moderate", goal: "maintain", budget: 15 },
   proteinOverride: null,
   meals: [],
@@ -124,6 +130,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = window.localStorage.getItem(KEY);
       if (raw) next = { ...BASE, ...(JSON.parse(raw) as Partial<AppState>) };
+      // Built-in accounts stay available even when older saved state lacks them.
+      const saved = next.accounts.filter((a) => !BUILT_IN.some((b) => b.email === a.email));
+      next = { ...next, accounts: [...BUILT_IN, ...saved] };
     } catch {
       // Unreadable saved state: start from the demo data.
     }
@@ -144,8 +153,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     (email: string, password: string): Result => {
       const e = email.trim().toLowerCase();
-      if (!isUsmEmail(e)) return { ok: false, error: "Use your USM email (@student.usm.my or @usm.my)." };
       const acc = state.accounts.find((a) => a.email === e);
+      if (!acc && !isUsmEmail(e)) return { ok: false, error: "Use your USM email (@student.usm.my or @usm.my)." };
       if (!acc || acc.password !== password) return { ok: false, error: "Invalid credentials. Check your email and password." };
       setState((s) => ({ ...s, user: e, profile: { ...s.profile, name: acc.name } }));
       return { ok: true };
