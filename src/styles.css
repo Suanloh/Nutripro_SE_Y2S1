@@ -32,13 +32,20 @@
  */
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --font-sans: "Space Grotesk", "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 0px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
+  --color-streak: var(--streak);
+  --color-streak-foreground: var(--streak-foreground);
+  --color-campus: var(--campus);
+  --color-campus-foreground: var(--campus-foreground);
+  --color-alert: var(--alert);
+  --color-alert-foreground: var(--alert-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -75,39 +82,46 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  /* NutriPro Track: flat colour-blocking. Ink borders, no gradients, no soft shadows. */
+  --radius: 2px;
+  --background: oklch(0.9645 0.0098 87.47); /* cream #F6F3EC */
+  --foreground: oklch(0.1776 0 89.88); /* ink #111111 */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --primary: oklch(0.6877 0.1687 155.38); /* emerald #00B86B: nutrition & protein */
+  --primary-foreground: var(--foreground);
+  --streak: oklch(0.723 0.1897 50.54); /* amber #FF7A00: streaks & gamification */
+  --streak-foreground: var(--foreground);
+  --campus: oklch(0.5461 0.2152 262.88); /* cobalt #2563EB: dining & budget */
+  --campus-foreground: oklch(1 0 0);
+  --alert: oklch(0.8606 0.1731 91.94); /* acid yellow #FACC15: alerts */
+  --alert-foreground: var(--foreground);
+  --secondary: oklch(0.915 0.016 87.47);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.915 0.016 87.47);
+  --muted-foreground: oklch(0.42 0 89.88);
+  --accent: var(--alert);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.5823 0.2233 24.75);
+  --destructive-foreground: oklch(1 0 0);
+  --border: var(--foreground);
+  --input: var(--foreground);
+  --ring: var(--campus);
+  --chart-1: var(--primary);
+  --chart-2: var(--streak);
+  --chart-3: var(--campus);
+  --chart-4: var(--alert);
+  --chart-5: var(--foreground);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--foreground);
+  --sidebar-accent: var(--alert);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--foreground);
+  --sidebar-ring: var(--campus);
 }
 
 .dark {
@@ -154,5 +168,23 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
   }
+}
+
+/* Flat offset block used instead of a drop shadow. */
+@utility block-shadow {
+  box-shadow: 4px 4px 0 0 var(--foreground);
+}
+
+@utility micro {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
 }

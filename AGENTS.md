@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Frontend-only prototype: all state lives in `src/lib/store.tsx` (React context saved to localStorage); no backend calls. Why: the brief asks for a non-backend prototype on mock data.
+- Nutrition and budget maths stay pure in `src/lib/nutrition.ts`, tested in `src/test/nutrition.test.ts`. Why: targets, value ranking and feasibility are shared by several screens.
+- Every screen renders inside the phone frame in `__root.tsx`; signed-in routes wrap their content in `AppShell`. Why: the app is designed for a 390x844 viewport.
+- Flat colour-blocking only: tokens in `src/styles.css`, 2px ink borders, radius 0-4px, no gradients, blur or soft shadows. Why: the design system the user specified.
