@@ -4,10 +4,11 @@ import { useState } from "react";
 
 import { AppShell } from "@/components/app/AppShell";
 import { ActivityGoalFields, BaselineGrid, fromProfileDraft, MetricFields, toProfileDraft } from "@/components/app/profile-parts";
-import { Banner, Block, Btn, Micro, PageHeader } from "@/components/app/ui";
+import { Banner, Block, Btn, BTN, Micro, PageHeader, TONE } from "@/components/app/ui";
 import { baseline, rm } from "@/lib/nutrition";
 import { pageHead } from "@/lib/search";
 import { useStore } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/profile")({
   head: () => pageHead("Profile", "Your body metrics, fitness goal and daily targets."),
@@ -24,7 +25,6 @@ const LINKS = [
   { to: "/weekly", label: "Weekly report", note: "7-day intake and coach feedback" },
   { to: "/history", label: "Meal history", note: "Past days, search and filters" },
   { to: "/onboarding", label: "Goal setup wizard", note: "Redo the step-by-step setup" },
-  { to: "/vendor", label: "Switch to vendor view", note: "Manage a stall's menu and prices" },
 ] as const;
 
 function Profile() {
@@ -86,6 +86,13 @@ function Profile() {
           </li>
         ))}
       </ul>
+      <Block tone="blue">
+        <Micro>Campus food vendor</Micro>
+        <p className="mt-1 text-sm font-medium">Run a stall? Add dishes, edit prices and update macro estimates. Changes show up in Dining straight away.</p>
+        <Link to="/vendor" className={cn(BTN, TONE.yellow, "mt-3 w-full")}>
+          Switch to vendor mode
+        </Link>
+      </Block>
       <div className="p-4">
         <Btn
           tone="ink"

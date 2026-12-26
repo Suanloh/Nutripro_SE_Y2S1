@@ -108,7 +108,7 @@ interface Store {
 }
 
 const Ctx = createContext<Store | null>(null);
-const KEY = "nutripro-track-v1";
+const KEY = "nutripro-track-v2";
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(BASE);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DISHES } from "@/lib/mock-data";
-import { baseline, checkFeasibility, costPerGram, recommendCombos, sortByValue } from "@/lib/nutrition";
+import { baseline, checkFeasibility, costPerGram, recommendCombos, sortByValue, validateDish } from "@/lib/nutrition";
 
 describe("nutrition rules", () => {
   it("prices protein per gram: RM 7.50 for 30 g is RM 0.25/g", () => {
@@ -34,5 +34,13 @@ describe("nutrition rules", () => {
     expect(combos.length).toBeGreaterThan(0);
     for (const c of combos) expect(c.price).toBeLessThanOrEqual(9);
     expect(recommendCombos(DISHES, 1, 40)).toEqual([]);
+  });
+
+  it("rejects a vendor dish with a missing name, zero price or non-numeric macros", () => {
+    const ok = { name: "Ayam Bakar Rice", price: "7.00", kcal: "610", protein: "40", carbs: "66", fats: "18" };
+    expect(validateDish(ok)).toEqual({ ok: true, value: { name: "Ayam Bakar Rice", price: 7, kcal: 610, protein: 40, carbs: 66, fats: 18 } });
+    const bad = validateDish({ ...ok, name: " ", price: "0", protein: "abc" });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(Object.keys(bad.errors).sort()).toEqual(["name", "price", "protein"]);
   });
 });

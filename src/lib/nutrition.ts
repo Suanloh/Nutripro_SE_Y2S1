@@ -168,3 +168,42 @@ export function estimateFromText(text: string, foods: readonly Estimate[]): Esti
 export const rm = (n: number) => `RM ${n.toFixed(2)}`;
 export const pct = (value: number, target: number) =>
   target > 0 ? Math.max(0, Math.round((value / target) * 100)) : 0;
+
+export type DishField = "name" | "price" | "kcal" | "protein" | "carbs" | "fats";
+export type DishDraft = Record<DishField, string>;
+export interface DishValues {
+  name: string;
+  price: number;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+}
+export type DishValidation =
+  | { ok: true; value: DishValues }
+  | { ok: false; errors: Partial<Record<DishField, string>> };
+
+const DISH_LIMITS: Record<Exclude<DishField, "name">, { min: number; max: number; label: string }> = {
+  price: { min: 0.5, max: 50, label: "Price must be RM 0.50 to RM 50" },
+  kcal: { min: 10, max: 2000, label: "Calories must be 10 to 2000 kcal" },
+  protein: { min: 1, max: 150, label: "Protein must be 1 to 150 g" },
+  carbs: { min: 0, max: 300, label: "Carbs must be 0 to 300 g" },
+  fats: { min: 0, max: 150, label: "Fats must be 0 to 150 g" },
+};
+
+/** Vendor menu form: every field checked before a dish reaches the dining directory. */
+export function validateDish(d: DishDraft): DishValidation {
+  const errors: Partial<Record<DishField, string>> = {};
+  const name = d.name.trim();
+  if (name.length < 2) errors.name = "Enter a dish name";
+  else if (name.length > 60) errors.name = "Keep the name under 60 characters";
+  const nums = { price: 0, kcal: 0, protein: 0, carbs: 0, fats: 0 };
+  for (const k of ["price", "kcal", "protein", "carbs", "fats"] as const) {
+    const raw = d[k].trim();
+    const v = Number(raw);
+    const lim = DISH_LIMITS[k];
+    if (raw === "" || !Number.isFinite(v) || v < lim.min || v > lim.max) errors[k] = lim.label;
+    else nums[k] = k === "price" ? Math.round(v * 100) / 100 : Math.round(v);
+  }
+  return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value: { name, ...nums } };
+}

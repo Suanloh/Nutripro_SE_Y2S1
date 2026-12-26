@@ -80,6 +80,10 @@ const ROWS: Row[] = [
   ["roti-canai", "subaidah", "Roti Canai Kosong (2 pcs)", "breakfast", 2.4, 600, 12, 80, 24, 3, true, true],
   ["yong-tau-foo", "fajar", "Yong Tau Foo Soup (8 pcs)", "lunch", 7.0, 380, 28, 30, 14, 6, true, false],
   ["shawarma", "fajar", "Chicken Shawarma Wrap", "lunch", 7.9, 510, 34, 48, 18, 4, true, false],
+  ["ayam-bakar-rice", "aman", "Ayam Bakar Rice", "lunch", 7.0, 610, 40, 66, 18, 3, true, false],
+  ["telur-ikan-bilis", "bakti", "Telur Mata + Ikan Bilis", "breakfast", 3.5, 330, 21, 20, 18, 1, true, false],
+  ["soy-milk", "tekun", "Soy Milk (unsweetened, 350 ml)", "breakfast", 2.0, 120, 10, 8, 6, 1, true, true],
+  ["economy-rice", "fajar", "Economy Rice with 2 Eggs & Chicken", "lunch", 6.5, 650, 39, 70, 22, 3, true, false],
   ["veg-mixed-rice", "veg", "Vegetarian Mixed Rice (3 dishes)", "lunch", 5.5, 480, 15, 72, 13, 10, false, true],
   ["mock-meat-noodle", "veg", "Mock Meat Curry Noodle", "lunch", 6.0, 530, 21, 64, 20, 6, false, true],
 ];
