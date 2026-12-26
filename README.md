@@ -22,3 +22,8 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+## Login
+
+Use these prototype info
+1. emai: admin@email.com
+2. password: 12345
