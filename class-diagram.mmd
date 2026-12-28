@@ -1,651 +1,175 @@
 classDiagram
-direction TB
-
-%% ============================================================
-%% 1. DOMAIN / MOCK DATA  (src/lib/mock-data.ts)
-%% ============================================================
-namespace MockData {
-  class MealType {
-    <<enumeration>>
-    breakfast
-    lunch
-    dinner
-  }
-
-  class Eatery {
-    +string id
-    +string name
-    +string area
-    +number open
-    +number close
-    +number distance
-  }
-
-  class Dish {
-    +string id
-    +string eateryId
-    +string name
-    +MealType type
-    +number price
-    +number kcal
-    +number protein
-    +number carbs
-    +number fats
-    +number fiber
-    +boolean halal
-    +boolean vegetarian
-    +boolean soldOut
-  }
-
-  class Meal {
-    +string id
-    +string date
-    +MealType type
-    +string name
-    +string place
-    +number kcal
-    +number protein
-    +number carbs
-    +number fats
-    +number fiber
-    +number price
-  }
-
-  class Student {
-    +string id
-    +string name
-    +string username
-    +string school
-    +number score
-    +number streak
-    +string badge
-  }
-
-  class MockDataHelpers {
-    <<module>>
-    +isoDate(d) string
-    +addDays(iso, days) string
-    +lastSevenDays(today) List~string~
-    +eateryName(id) string
-    +isOpen(e, hour) boolean
-    +hourLabel(h) string
-    +mealFromDish(d, date, id, type) Meal
-    +seedMeals(today) List~Meal~
-  }
-}
-
-%% ============================================================
-%% 2. NUTRITION / BUDGET MATHS  (src/lib/nutrition.ts)
-%% ============================================================
-namespace Nutrition {
-  class Activity {
-    <<enumeration>>
-    sedentary
-    moderate
-    active
-    athlete
-  }
-
-  class Goal {
-    <<enumeration>>
-    cut
-    maintain
-    bulk
-  }
-
-  class Metrics {
-    <<interface>>
-    +number age
-    +number weight
-    +number height
-    +Activity activity
-    +Goal goal
-  }
-
-  class Targets {
-    +number kcal
-    +number protein
-    +number carbs
-    +number fats
-    +number fiber
-    +number vitaminC
-    +number iron
-    +number calcium
-  }
-
-  class Priced {
-    <<interface>>
-    +string id
-    +string name
-    +number price
-    +number protein
-    +number kcal
-  }
-
-  class Feasibility {
-    +boolean feasible
-    +number minBudget
-    +number adjustedProtein
-  }
-
-  class Combo {
-    <<generic>>
-    +List items
-    +number price
-    +number protein
-    +number kcal
-    +number perRM
-    +boolean meetsTarget
-  }
-
-  class Estimate {
-    +string name
-    +number kcal
-    +number protein
-    +number carbs
-    +number fats
-    +number price
-  }
-
-  class DishDraft {
-    +string name
-    +string price
-    +string kcal
-    +string protein
-    +string carbs
-    +string fats
-  }
-
-  class DishValues {
-    +string name
-    +number price
-    +number kcal
-    +number protein
-    +number carbs
-    +number fats
-  }
-
-  class DishValidation {
-    <<union>>
-    +boolean ok
-    +DishValues value
-    +Map errors
-  }
-
-  class NutritionMath {
-    <<module>>
-    +baseline(m) Targets
-    +costPerGram(price, protein) number
-    +proteinPerRM(price, protein) number
-    +sortByValue(items) List~Priced~
-    +benchmarkCost(items) number
-    +checkFeasibility(budget, proteinTarget, items) Feasibility
-    +recommendCombos(items, budgetLeft, proteinLeft, limit) List~Combo~
-    +estimateFromText(text, foods) Estimate
-    +validateDish(draft) DishValidation
-    +rm(n) string
-    +pct(value, target) number
-  }
-}
-
-%% ============================================================
-%% 3. STORE / APP STATE  (src/lib/store.tsx)
-%% ============================================================
-namespace StoreLayer {
-  class Profile {
-    +string name
-    +number age
-    +number weight
-    +number height
-    +Activity activity
-    +Goal goal
-    +number budget
-  }
-
-  class Account {
-    +string name
-    +string email
-    +string password
-  }
-
-  class Result {
-    <<union>>
-    +boolean ok
-    +string error
-  }
-
-  class AppState {
-    +string user
-    +List~Account~ accounts
-    +Profile profile
-    +number proteinOverride
-    +List~Meal~ meals
-    +List~string~ friends
-    +number workoutStreak
-    +number proteinStreak
-    +number freezes
-    +string protectedDate
-    +string celebratedDate
-    +List~Dish~ dishes
-  }
-
-  class Totals {
-    +number kcal
-    +number protein
-    +number carbs
-    +number fats
-    +number fiber
-    +number price
-  }
-
-  class Store {
-    <<interface>>
-    +AppState state
-    +boolean hydrated
-    +string today
-    +Targets targets
-    +List~Meal~ todayMeals
-    +boolean logOpen
-    +string dishId
-    +login(email, password) Result
-    +signup(name, email, password) Result
-    +logout() void
-    +saveProfile(p) void
-    +setBudget(rm) void
-    +setProteinOverride(g) void
-    +addMeal(m) void
-    +removeMeal(id) void
-    +toggleFriend(id) void
-    +applyFreeze() void
-    +updateDish(id, patch) void
-    +addDish(d) void
-    +removeDish(id) void
-    +setLogOpen(open) void
-    +setDishId(id) void
-  }
-
-  class StoreProvider {
-    <<React component>>
-    +ReactNode children
-    -AppState state
-    -boolean hydrated
-    -string today
-    -boolean logOpen
-    -string dishId
-    -hydrateFromLocalStorage() void
-    -persistToLocalStorage() void
-  }
-
-  class StoreModule {
-    <<module>>
-    +useStore() Store
-    +targetsFor(s) Targets
-    +totals(meals) Totals
-    +myScore(s) number
-    +isUsmEmail(v) boolean
-  }
-}
-
-%% ============================================================
-%% 4. SHARED UI / HELPERS  (ui.tsx, search.ts, utils.ts)
-%% ============================================================
-namespace UiCore {
-  class Tone {
-    <<enumeration>>
-    ink
-    green
-    orange
-    blue
-    yellow
-    white
-    cream
-    red
-  }
-
-  class UiPrimitives {
-    <<module>>
-    +Block()
-    +Micro()
-    +Num()
-    +Btn()
-    +Bar()
-    +Chip()
-    +Segmented()
-    +Field()
-    +SearchBar()
-    +PageHeader()
-    +Sheet()
-    +Banner()
-    +initials(name) string
-    +TONE()
-    +BTN
-    +INPUT
-  }
-
-  class SearchHelpers {
-    <<module>>
-    +pickSearch(raw, keys)
-    +mergeSearch(prev, patch)
-    +pageHead(title, description)
-  }
-
-  class Utils {
-    <<module>>
-    +cn()
-  }
-}
-
-%% ============================================================
-%% 5. COMPONENTS  (src/components/app)
-%% ============================================================
-namespace Components {
-  class AppShell {
-    <<component>>
-    +ReactNode children
-    -TABS
-  }
-
-  class DishDetail {
-    <<component>>
-    +close() void
-    +quickLog(dish) void
-  }
-
-  class LogSheet {
-    <<component>>
-    -tab
-    -busy
-    -draft
-    -text
-    -type
-    -analyze(result, ms) void
-    -switchTab(t) void
-    -save() void
-  }
-
-  class AuthForm {
-    <<component>>
-    +string mode
-    -name
-    -email
-    -password
-    -error
-    -submit(e) void
-  }
-
-  class DishForm {
-    <<component>>
-    +initial DishDraft
-    +submit string
-    +onSave(values) void
-    +onCancel() void
-    -draft
-    -tried
-  }
-
-  class ProfileParts {
-    <<module>>
-    +ACTIVITIES
-    +GOALS
-    +toProfileDraft(p) ProfileDraft
-    +fromProfileDraft(d, prev) Profile
-    +MetricFields()
-    +ActivityGoalFields()
-    +BaselineGrid(t)
-  }
-
-  class ProfileDraft {
-    +string name
-    +string age
-    +string weight
-    +string height
-    +Activity activity
-    +Goal goal
-  }
-}
-
-%% ============================================================
-%% 6. ROUTES  (src/routes)
-%% ============================================================
-namespace Routes {
-  class RootRoute {
-    <<root route>>
-    +RootShell()
-    +RootComponent()
-    +NotFoundComponent()
-    +ErrorComponent()
-  }
-
-  class Welcome {
-    <<route "/">>
-  }
-
-  class LoginPage {
-    <<route "/login">>
-  }
-
-  class SignupPage {
-    <<route "/signup">>
-  }
-
-  class Onboarding {
-    <<route "/onboarding">>
-    +STEPS
-  }
-
-  class Home {
-    <<route "/home">>
-  }
-
-  class Dining {
-    <<route "/dining">>
-    +FILTERS
-    +VIEWS
-  }
-
-  class Social {
-    <<route "/social">>
-    +BOARDS
-  }
-
-  class ProfilePage {
-    <<route "/profile">>
-    +LINKS
-  }
-
-  class Budget {
-    <<route "/budget">>
-    +PERIODS
-  }
-
-  class Value {
-    <<route "/value">>
-  }
-
-  class Weekly {
-    <<route "/weekly">>
-    +METRICS
-  }
-
-  class History {
-    <<route "/history">>
-    +FILTERS
-  }
-
-  class Vendor {
-    <<route "/vendor">>
-    +EMPTY
-    +FIELDS
-  }
-}
-
-%% ============================================================
-%% RELATIONSHIPS — Domain / Nutrition
-%% ============================================================
-Eatery "1" o-- "0..*" Dish : offers
-Dish ..> MealType : type
-Meal ..> MealType : type
-MockDataHelpers ..> Eatery : lookup
-MockDataHelpers ..> Dish : filters/seed
-MockDataHelpers ..> Meal : builds
-
-Metrics --> Activity
-Metrics --> Goal
-Metrics <|.. Profile : structural typing
-Priced <|.. Dish : structural typing
-Estimate <|.. Dish : structural typing
-Combo "1" o-- "1..2" Priced : items
-DishValidation ..> DishValues : ok payload
-
-NutritionMath ..> Metrics : baseline
-NutritionMath ..> Targets
-NutritionMath ..> Priced
-NutritionMath ..> Feasibility
-NutritionMath ..> Combo
-NutritionMath ..> Estimate
-NutritionMath ..> DishDraft
-NutritionMath ..> DishValidation
-
-%% ============================================================
-%% RELATIONSHIPS — Store
-%% ============================================================
-AppState *-- "1" Profile : profile
-AppState o-- "0..*" Account : accounts
-AppState o-- "0..*" Meal : meals
-AppState o-- "0..*" Dish : dishes
-AppState ..> Student : friends store ids
-Profile --> Activity
-Profile --> Goal
-
-Store o-- AppState : exposes
-Store ..> Targets : derived
-Store ..> Result : returns
-
-StoreProvider *-- AppState : owns in useState
-StoreProvider ..> Store : supplies context
-StoreProvider ..> MockDataHelpers : isoDate/seedMeals
-
-StoreModule ..> Store : useStore/useContext
-StoreModule ..> AppState : myScore
-StoreModule ..> Targets : targetsFor
-StoreModule ..> Totals : totals
-StoreModule ..> NutritionMath : baseline
-
-%% ============================================================
-%% RELATIONSHIPS — UI / Components
-%% ============================================================
-UiPrimitives ..> Tone : uses
-AppShell ..> Store : useStore
-AppShell ..> UiPrimitives
-AppShell *-- DishDetail : when dishId set
-AppShell *-- LogSheet : when logOpen
-
-DishDetail ..> Store : addMeal/setDishId
-DishDetail ..> NutritionMath : costPerGram/proteinPerRM/rm
-DishDetail ..> MockDataHelpers : eateryName
-DishDetail ..> UiPrimitives
-
-LogSheet ..> Store : addMeal/dishes
-LogSheet ..> NutritionMath : estimateFromText
-LogSheet ..> MockDataHelpers : GENERIC_FOODS
-LogSheet ..> UiPrimitives
-
-AuthForm ..> Store : login/signup/DEMO
-AuthForm ..> UiPrimitives
-
-DishForm ..> NutritionMath : validateDish
-DishForm ..> UiPrimitives
-
-ProfileParts ..> NutritionMath : Activity/Goal/Targets
-ProfileParts ..> Store : Profile
-ProfileParts ..> UiPrimitives
-ProfileParts ..> ProfileDraft : converts
-
-%% ============================================================
-%% RELATIONSHIPS — Routes
-%% ============================================================
-RootRoute ..> StoreProvider : wraps Outlet
-RootRoute ..> AppShell : renders inside phone frame
-
-Welcome ..> Store : hydrated/state.user
-Welcome ..> SearchHelpers : pageHead
-Welcome ..> UiPrimitives
-
-LoginPage ..> AuthForm : renders
-LoginPage ..> SearchHelpers
-SignupPage ..> AuthForm : renders
-SignupPage ..> SearchHelpers
-
-Onboarding ..> Store : saveProfile/profile/hydrated
-Onboarding ..> ProfileParts : MetricFields/ActivityGoalFields/BaselineGrid
-Onboarding ..> NutritionMath : baseline/rm
-Onboarding ..> UiPrimitives
-
-Home ..> AppShell : wraps
-Home ..> Store : todayMeals/removeMeal/setLogOpen/targets
-Home ..> NutritionMath : totals/pct/rm
-Home ..> UiPrimitives
-
-Dining ..> AppShell : wraps
-Dining ..> Store : dishes/targets/todayMeals/setDishId
-Dining ..> NutritionMath : costPerGram/recommendCombos/rm
-Dining ..> MockDataHelpers : EATERIES/eateryName/hourLabel/isOpen
-Dining ..> SearchHelpers : mergeSearch/pickSearch/pageHead
-Dining ..> UiPrimitives
-
-Social ..> AppShell : wraps
-Social ..> Store : streaks/freezes/toggleFriend/applyFreeze/myScore
-Social ..> MockDataHelpers : STUDENTS
-Social ..> SearchHelpers
-Social ..> UiPrimitives
-
-ProfilePage ..> AppShell : wraps
-ProfilePage ..> Store : profile/saveProfile/logout
-ProfilePage ..> ProfileParts : MetricFields/ActivityGoalFields/BaselineGrid
-ProfilePage ..> NutritionMath : baseline/rm
-ProfilePage ..> UiPrimitives
-
-Budget ..> AppShell : wraps
-Budget ..> Store : setBudget/setProteinOverride/targets
-Budget ..> NutritionMath : baseline/benchmarkCost/checkFeasibility/rm
-Budget ..> SearchHelpers
-Budget ..> UiPrimitives
-
-Value ..> AppShell : wraps
-Value ..> Store : dishes/setDishId
-Value ..> NutritionMath : sortByValue/costPerGram/proteinPerRM/rm
-Value ..> MockDataHelpers : eateryName
-Value ..> UiPrimitives
-
-Weekly ..> AppShell : wraps
-Weekly ..> Store : meals/today/targets
-Weekly ..> NutritionMath : totals/sortByValue
-Weekly ..> MockDataHelpers : lastSevenDays
-Weekly ..> UiPrimitives
-
-History ..> AppShell : wraps
-History ..> Store : meals/today
-History ..> NutritionMath : totals/rm
-History ..> MockDataHelpers : lastSevenDays
-History ..> SearchHelpers : mergeSearch/pickSearch/pageHead
-History ..> UiPrimitives
-
-Vendor ..> AppShell : wraps
-Vendor *-- DishForm : renders
-Vendor ..> Store : dishes/addDish/updateDish/removeDish
-Vendor ..> NutritionMath : validateDish/costPerGram/rm
-Vendor ..> MockDataHelpers : EATERIES/eateryName
-Vendor ..> SearchHelpers
-Vendor ..> UiPrimitives
-
-%% ============================================================
-%% NOTES
-%% ============================================================
-note for MockDataHelpers "Seed constants: EATERIES, DISHES, GENERIC_FOODS, STUDENTS, DEFAULT_FRIENDS."
-note for NutritionMath "Pure TypeScript. No React, no storage."
-note for StoreProvider "Persists AppState to localStorage key nutripro-track-v2."
-note for Store "addMeal accepts NewMeal = Omit<Meal, 'id' | 'date'>."
-note for AppState "Nullable fields in TS: user, proteinOverride, protectedDate, celebratedDate."
-note for AppShell "Wraps every signed-in screen and hosts the two global sheets."
-note for ProfileParts "ProfileDraft is the string-based form state for MetricFields/ActivityGoalFields."
-note for UiPrimitives "Shared flat colour-block design system (2px ink borders, no gradients/shadows)."
+    %% ==========================================
+    %% MODULE 1: User Profile & Social Gamification
+    %% ==========================================
+    class Student {
+        -String studentId
+        -String username
+        -String email
+        -String passwordHash
+        -int age
+        -float weightKg
+        -float heightCm
+        -String activityLevel
+        -String fitnessGoal
+        -float dailyBudgetRM
+        +registerAccount() void %% UC1001
+        +login(email, password) boolean %% UC1001
+        +updateProfileMetrics(age, weight, height, activity, goal) void %% UC1002 & UC2001
+        +setBudgetConstraint(dailyBudgetRM) void %% UC2001 & UC2005
+    }
+
+    class StreakAndChallenge {
+        -String streakId
+        -int workoutStreakDays
+        -int proteinStreakDays
+        -int availableFreezes
+        -String activeChallengeName
+        -float challengeProgress
+        +trackStreaks() void %% UC1003
+        +applyStreakFreeze() boolean %% UC1003
+        +updateGoalCompletion(goalMet) void %% UC1003 & UC3001
+    }
+
+    class PeerLeaderboard {
+        -String leaderboardId
+        -String scopeType
+        -List~Student~ rankedStudents
+        +viewLeaderboard(scopeType) List~Student~ %% UC1004
+        +refreshRankings() void %% UC1004
+    }
+
+    class PeerConnection {
+        -String connectionId
+        -String studentId
+        -String peerStudentId
+        -String status
+        +searchPeers(query) List~Student~ %% UC1005
+        +addPeer(peerId) void %% UC1005
+        +removePeer(peerId) void %% UC1005
+    }
+
+    %% ==========================================
+    %% MODULE 2: Dietary Input & Assessment
+    %% ==========================================
+    class DailyNutrientTarget {
+        -String targetId
+        -float dailyCaloriesKcal
+        -float dailyProteinG
+        -float dailyCarbsG
+        -float dailyFatG
+        -float dailyFiberG
+        -Map~String, Float~ vitaminsAndMinerals
+        -boolean isBudgetFeasible
+        +calculateBaselineRequirements(student) void %% UC2002
+        +optimizeGoalsByBudget(budgetRM) void %% UC2005
+        +suggestAdjustedProteinTarget() float %% UC2005
+    }
+
+    class MealLogger {
+        -String loggerId
+        +logMealViaPhoto(imageFile) MealLog %% UC2004
+        +logMealViaText(description) MealLog %% UC2004
+        +extractMacrosAndCalories(inputData) Map~String, Float~ %% UC2004
+    }
+
+    class ProteinCostAnalyzer {
+        +calculateCostPerGram(priceRM, proteinG) float %% UC2003
+        +calculateNutrientDensityPerRM(menuItem) float %% UC2003
+        +rankMealsByEfficiency(items) List~MenuItem~ %% UC2003
+    }
+
+    %% ==========================================
+    %% MODULE 3: Progress Analytics & Reporting
+    %% ==========================================
+    class MealLog {
+        -String mealLogId
+        -DateTime loggedAt
+        -String foodName
+        -String mealCategory
+        -float caloriesKcal
+        -float proteinG
+        -float carbsG
+        -float fatG
+        -float priceRM
+        +getMealDetails() MealLog %% UC3001 & UC3003
+    }
+
+    class ProgressDashboard {
+        -Date currentDate
+        -float totalCaloriesConsumed
+        -float totalProteinConsumed
+        -float totalBudgetSpentRM
+        +reviewDailyNutrition(date) Map~String, Float~ %% UC3001
+        +reviewPreviousMeals(date) List~MealLog~ %% UC3003
+        +filterMealLogs(category, keyword) List~MealLog~ %% UC3004
+    }
+
+    class WeeklyFeedbackReport {
+        -String reportId
+        -Date weekStartDate
+        -Date weekEndDate
+        -float avgWeeklyProteinG
+        -String coachFeedbackSummary
+        -List~String~ actionableTips
+        +generateWeeklyReport(logs, target) WeeklyFeedbackReport %% UC3002
+        +reviewWeeklyFeedback() WeeklyFeedbackReport %% UC3002
+    }
+
+    %% ==========================================
+    %% MODULE 4: Campus Dining Integration
+    %% ==========================================
+    class CampusFoodVendor {
+        -String vendorId
+        -String vendorName
+        -String stallId
+        +updateStallMenu(menuItem) void %% UC4005
+    }
+
+    class CampusEatery {
+        -String eateryId
+        -String name
+        -String location
+        -String operatingHours
+        -boolean isOpen
+        +searchEateries(keyword) List~CampusEatery~ %% UC4001
+        +getMenu() List~MenuItem~ %% UC4001 & UC4003
+    }
+
+    class MenuItem {
+        -String itemId
+        -String dishName
+        -float priceRM
+        -float caloriesKcal
+        -float proteinG
+        -float carbsG
+        -float fatG
+        -List~String~ dietaryTags
+        +filterMeals(minProtein, maxPrice, tags) List~MenuItem~ %% UC4002
+        +viewNutritionalProfile() MenuItem %% UC4003
+        +recommendBudgetMeals(budgetRM, targetProteinG) List~MenuItem~ %% UC4004
+    }
+
+    %% ==========================================
+    %% RELATIONSHIPS
+    %% ==========================================
+    Student "1" *-- "1" StreakAndChallenge : tracks
+    Student "1" *-- "1" DailyNutrientTarget : has
+    Student "1" *-- "1" ProgressDashboard : views
+    Student "1" -- "0..*" PeerConnection : manages
+    PeerLeaderboard "1" o-- "1..*" Student : ranks
+
+    Student "1" --> "1" MealLogger : uses
+    MealLogger "1" ..> "1..*" MealLog : creates
+    Student "1" *-- "0..*" MealLog : logs
+    ProgressDashboard "1" o-- "0..*" MealLog : aggregates
+    ProgressDashboard "1" ..> "1" WeeklyFeedbackReport : generates
+    WeeklyFeedbackReport "1" --> "1" DailyNutrientTarget : compares against
+    ProgressDashboard "1" ..> "1" StreakAndChallenge : updates progress
+
+    DailyNutrientTarget "1" ..> "1" ProteinCostAnalyzer : uses
+    ProteinCostAnalyzer "1" ..> "1..*" MenuItem : evaluates
+    CampusEatery "1" *-- "1..*" MenuItem : offers
+    CampusFoodVendor "1" --> "1" CampusEatery : manages
+    Student "1" ..> "0..*" CampusEatery : searches
+    Student "1" ..> "0..*" MenuItem : views / filters
