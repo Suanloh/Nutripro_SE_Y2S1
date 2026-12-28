@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import { DISHES } from "@/lib/mock-data";
-import { baseline, checkFeasibility, costPerGram, recommendCombos, sortByValue, validateDish } from "@/lib/nutrition";
+import {
+  PROTEIN_COST_ERROR,
+  baseline,
+  calculateProteinCost,
+  checkFeasibility,
+  costPerGram,
+  rankEfficiency,
+  recommendCombos,
+  sortByValue,
+  validateDish,
+} from "@/lib/nutrition";
 
 describe("nutrition rules", () => {
   it("prices protein per gram: RM 7.50 for 30 g is RM 0.25/g", () => {
@@ -34,6 +44,41 @@ describe("nutrition rules", () => {
     expect(combos.length).toBeGreaterThan(0);
     for (const c of combos) expect(c.price).toBeLessThanOrEqual(9);
     expect(recommendCombos(DISHES, 1, 40)).toEqual([]);
+  });
+
+  it("calculates cost per gram and breakdown for valid calculator input, and rejects zero, negative or non-numeric values", () => {
+    const ok = calculateProteinCost("Chicken Rice", "6.50", "28");
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(ok.value.dish).toBe("Chicken Rice");
+      expect(ok.value.costPerGram).toBeCloseTo(6.5 / 28);
+      expect(ok.value.proteinPerRM).toBeCloseTo(28 / 6.5);
+      expect(ok.value.costPer10g).toBeCloseTo((6.5 / 28) * 10);
+    }
+    for (const [price, protein] of [
+      ["0.00", "28"],
+      ["6.50", "0"],
+      ["-1", "28"],
+      ["6.50", "-2"],
+      ["", "28"],
+      ["6.50", ""],
+      ["abc", "28"],
+      ["Infinity", "28"],
+    ] as const) {
+      expect(calculateProteinCost("Chicken Rice", price, protein)).toEqual({ ok: false, error: PROTEIN_COST_ERROR });
+    }
+  });
+
+  it("ranks a dish's cost per gram against campus dishes and the best-five benchmark", () => {
+    const rank = rankEfficiency(6.5 / 28, DISHES);
+    expect(rank.total).toBe(DISHES.length + 1);
+    expect(rank.rank).toBeGreaterThan(1);
+    expect(rank.rank).toBeLessThanOrEqual(rank.total);
+    expect(rank.betterThan).toBeGreaterThan(0);
+    expect(rank.benchmark).toBeGreaterThan(0);
+
+    const best = rankEfficiency(0.05, DISHES);
+    expect(best).toMatchObject({ rank: 1, betterThan: DISHES.length, rating: "high" });
   });
 
   it("rejects a vendor dish with a missing name, zero price or non-numeric macros", () => {

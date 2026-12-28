@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { Home, Plus, Trophy, User, Utensils } from "lucide-react";
+import { Calculator, Home, Plus, Trophy, User, Utensils } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 import { useStore } from "@/lib/store";
@@ -68,6 +68,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         {TABS.slice(2).map(tab)}
       </nav>
+      <Link
+        to="/calculate"
+        aria-current={path === "/calculate" ? "page" : undefined}
+        title="Calculate cost per gram of protein"
+        className={cn(
+          "absolute bottom-20 right-3 z-30 flex items-center gap-2 whitespace-nowrap border-2 border-foreground px-3 py-2 block-shadow focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring",
+          path === "/calculate" ? "bg-alert text-alert-foreground" : "bg-primary text-primary-foreground",
+        )}
+      >
+        <Calculator className="size-5" aria-hidden />
+        <span className="micro">Calculate</span>
+      </Link>
       {dishId ? <DishDetail /> : null}
       {logOpen ? <LogSheet /> : null}
     </>

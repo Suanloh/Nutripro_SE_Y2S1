@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BudgetRouteImport } from './routes/budget'
+import { Route as CalculateRouteImport } from './routes/calculate'
 import { Route as DiningRouteImport } from './routes/dining'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as HomeRouteImport } from './routes/home'
@@ -31,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 const BudgetRoute = BudgetRouteImport.update({
   id: '/budget',
   path: '/budget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculateRoute = CalculateRouteImport.update({
+  id: '/calculate',
+  path: '/calculate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiningRoute = DiningRouteImport.update({
@@ -92,6 +98,7 @@ const WeeklyRoute = WeeklyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/budget': typeof BudgetRoute
+  '/calculate': typeof CalculateRoute
   '/dining': typeof DiningRoute
   '/history': typeof HistoryRoute
   '/home': typeof HomeRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/budget': typeof BudgetRoute
+  '/calculate': typeof CalculateRoute
   '/dining': typeof DiningRoute
   '/history': typeof HistoryRoute
   '/home': typeof HomeRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/budget': typeof BudgetRoute
+  '/calculate': typeof CalculateRoute
   '/dining': typeof DiningRoute
   '/history': typeof HistoryRoute
   '/home': typeof HomeRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/budget'
+    | '/calculate'
     | '/dining'
     | '/history'
     | '/home'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/budget'
+    | '/calculate'
     | '/dining'
     | '/history'
     | '/home'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/budget'
+    | '/calculate'
     | '/dining'
     | '/history'
     | '/home'
@@ -186,6 +198,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BudgetRoute: typeof BudgetRoute
+  CalculateRoute: typeof CalculateRoute
   DiningRoute: typeof DiningRoute
   HistoryRoute: typeof HistoryRoute
   HomeRoute: typeof HomeRoute
@@ -213,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/budget'
       fullPath: '/budget'
       preLoaderRoute: typeof BudgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculate': {
+      id: '/calculate'
+      path: '/calculate'
+      fullPath: '/calculate'
+      preLoaderRoute: typeof CalculateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dining': {
@@ -298,6 +318,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BudgetRoute: BudgetRoute,
+  CalculateRoute: CalculateRoute,
   DiningRoute: DiningRoute,
   HistoryRoute: HistoryRoute,
   HomeRoute: HomeRoute,

@@ -69,6 +69,74 @@ export function proteinPerRM(price: number, protein: number): number {
   return price > 0 ? protein / price : 0;
 }
 
+export const PROTEIN_COST_ERROR = "Enter a valid positive price and protein value.";
+
+export interface ProteinCostBreakdown {
+  dish: string;
+  price: number;
+  protein: number;
+  costPerGram: number;
+  proteinPerRM: number;
+  costPer10g: number;
+}
+
+export type ProteinCostResult =
+  | { ok: true; value: ProteinCostBreakdown }
+  | { ok: false; error: string };
+
+/** Calculator form: rejects empty, zero, negative and non-numeric values before dividing. */
+export function calculateProteinCost(dish: string, priceText: string, proteinText: string): ProteinCostResult {
+  const price = Number(priceText.trim());
+  const protein = Number(proteinText.trim());
+  if (
+    !priceText.trim() ||
+    !proteinText.trim() ||
+    !Number.isFinite(price) ||
+    !Number.isFinite(protein) ||
+    price <= 0 ||
+    protein <= 0
+  ) {
+    return { ok: false, error: PROTEIN_COST_ERROR };
+  }
+  const perGram = costPerGram(price, protein);
+  return {
+    ok: true,
+    value: {
+      dish: dish.trim() || "Custom dish",
+      price,
+      protein,
+      costPerGram: perGram,
+      proteinPerRM: proteinPerRM(price, protein),
+      costPer10g: perGram * 10,
+    },
+  };
+}
+
+export type EfficiencyRating = "high" | "fair" | "low";
+
+export interface EfficiencyRank {
+  rank: number; // 1 = cheapest protein per gram
+  total: number; // campus dishes plus the calculated dish
+  betterThan: number; // campus dishes with a higher cost per gram
+  benchmark: number; // average cost per gram of the best five campus dishes
+  rating: EfficiencyRating;
+}
+
+/** Places a dish's cost per gram alongside the campus dishes and the best-five benchmark. */
+export function rankEfficiency(cost: number, items: readonly Priced[]): EfficiencyRank {
+  const costs = items.filter((d) => d.price > 0 && d.protein > 0).map((d) => costPerGram(d.price, d.protein));
+  const benchmark = benchmarkCost(items);
+  const rating: EfficiencyRating =
+    benchmark <= 0 || cost <= benchmark ? "high" : cost <= benchmark * 1.5 ? "fair" : "low";
+  return {
+    rank: costs.filter((c) => c < cost).length + 1,
+    total: costs.length + 1,
+    betterThan: costs.filter((c) => c > cost).length,
+    benchmark,
+    rating,
+  };
+}
+
 export function sortByValue<T extends Priced>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => costPerGram(a.price, a.protein) - costPerGram(b.price, b.protein));
 }
